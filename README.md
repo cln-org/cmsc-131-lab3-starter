@@ -149,8 +149,13 @@ did about it.
 
 ### Known issues
 
-- 
+**`line_matches` (`match.asm`):** 
+- the original empty search check ran too early, before the code had set which position in the line it was looking at. This could cause wrong results or a crash so the check was moved so that it happens only after the position is set, allowing empty searches to be handled correctly
 
 ### Quirks
 
-- 
+
+**`line_matches` (`match.asm`):** 
+- Searching for nothing counts as found, though in whole-word mode only if there's a spot not touching a letter, number or underscore
+- The exact-match comparison does nothing when there's nothing to compare, so the flags checks for that first
+- in searching for the whole word, if one find is stuck inside a bigger word, the search keeps going
