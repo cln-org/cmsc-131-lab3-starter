@@ -159,3 +159,7 @@ did about it.
 - Searching for nothing counts as found, though in whole-word mode only if there's a spot not touching a letter, number or underscore
 - The exact-match comparison does nothing when there's nothing to compare, so the flags checks for that first
 - in searching for the whole word, if one find is stuck inside a bigger word, the search keeps going
+
+**`int_to_dec` (`fmt.asm`):**
+- Negative numbers print as their unsigned value (-1 comes out as 4294967295), since `div` is the unsigned divide and edx is cleared to 0 before it. Per the header comment, the driver never passes a negative, so this doesn't show up in practice
+- The digit loop is bottom-tested so zero still gives "0". The pop loop uses `loop`, which decrements ecx before testing it and would wrap ecx around to 4294967295 if the count were ever 0, and overrun the stack and buffer, so the two loops depend on each other
