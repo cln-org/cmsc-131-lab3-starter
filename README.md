@@ -154,6 +154,11 @@ did about it.
 
 ### Quirks
 
+**`parse_args` (`args.asm`):**
+- Since contract defines a flag group as starting with `'-'` and the second byte is non-NULL, passing `"-"` alone on the command line is assigned to `out->pattern` or `out->path` rather than parsed as a flag group. In relation to this, flags can also be declared as a group.
+
+**`index_lines` (`lines.asm`):**
+- Since primary loop terminates when the read pointer reaches the buffer end boundary (`buf + len`), files whose last line ends without `\n (0x0A)` still index the final line correctly, so the group added a post-scan handler (`.check_leftover`) that compares `ESI > EBX` to record the remaining un-indexed byte range as the final line entry. 
 
 **`line_matches` (`match.asm`):** 
 - Searching for nothing counts as found, though in whole-word mode only if there's a spot not touching a letter, number or underscore
@@ -163,3 +168,4 @@ did about it.
 **`int_to_dec` (`fmt.asm`):**
 - Negative numbers print as their unsigned value (-1 comes out as 4294967295), since `div` is the unsigned divide and edx is cleared to 0 before it. Per the header comment, the driver never passes a negative, so this doesn't show up in practice
 - The digit loop is bottom-tested so zero still gives "0". The pop loop uses `loop`, which decrements ecx before testing it and would wrap ecx around to 4294967295 if the count were ever 0, and overrun the stack and buffer, so the two loops depend on each other
+
